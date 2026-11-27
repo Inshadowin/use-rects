@@ -1,4 +1,5 @@
 import { getAlignFromStrategies } from './strategies';
+import type { AlignStrategy } from '../types';
 import type { StrategyResultType, MergedStrategyResultType } from '../types';
 
 type MergeResultsType = (
@@ -8,7 +9,7 @@ type MergeResultsType = (
 export const mergeStrategiesResults: MergeResultsType = results => {
   const strategies = results
     .map(result => result.meta?.strategy)
-    .filter(Boolean);
+    .filter(Boolean) as AlignStrategy[];
 
   return {
     position: results.reduce((acc, curr) => ({ ...acc, ...curr.position }), {}),

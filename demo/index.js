@@ -1,17 +1,22 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import ReactDOM from 'react-dom/client';
 
 import { usePopupPosition } from '../src';
 
-const Dropdown = ({ style = {}, align }) => {
+const Dropdown = ({
+  style = {},
+  align,
+  trackVisible = true,
+  trackOutOfBounds = true,
+}) => {
   const [open, setOpen] = useState(false);
-  const { popupRef, anchorRef, anchorPosition, popupPosition } =
-    usePopupPosition({
-      align,
-      delay: 5,
-      enable: open,
-      trackVisible: true,
-    });
+  const { popupRef, anchorRef, popupPosition } = usePopupPosition({
+    align,
+    delay: 5,
+    enable: open,
+    trackVisible,
+    trackOutOfBounds,
+  });
 
   return (
     <div style={{ position: 'relative', ...style }}>
@@ -65,10 +70,11 @@ const Demo = () => {
             position: 'relative',
           }}
         >
-          <Dropdown />
+          <Dropdown trackVisible={false} />
           <Dropdown
             style={{ position: 'absolute', left: 0, top: 0 }}
             align="topleft"
+            trackVisible={false}
           />
           <Dropdown
             style={{ position: 'absolute', right: 0, top: 0 }}

@@ -3,6 +3,7 @@ export type Params = {
   enable?: boolean;
   trackVisible?: boolean;
   trackMutations?: boolean;
+  trackOutOfBounds?: boolean;
 };
 
 export type SizeType = { height: number | null; width: number | null };
@@ -55,9 +56,17 @@ export type MergedStrategyResultType = {
   };
 };
 
-export type StrategyType = (
-  anchorPosition: ElementPositionType,
-  size: SizeType,
-  flip: boolean,
-  pessimistic: boolean
-) => StrategyResultType;
+export type UsePopupPositionParams = Params & {
+  align?: AlignType;
+  flip?: boolean;
+  pessimistic?: boolean;
+};
+
+export type StrategyTypeParams = {
+  flip: boolean;
+  popupRect: SizeType;
+  pessimistic: boolean;
+  anchorPosition: ElementPositionType;
+};
+
+export type StrategyType = (params: StrategyTypeParams) => StrategyResultType;

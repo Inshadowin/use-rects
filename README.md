@@ -13,6 +13,7 @@ Allows you to quickly build dropdowns
 - `pessimistic` allows to show popup separated from anchor egdes, cause there is no proper fit
 - `align` - `topleft` | `bottomleft` | `bottomright` | `topright`
 - `trackVisible` - hides dropdown if anchor is hidden/obstructed on the page. Doesn't count anything with 'absolute', 'fixed', etc. as obstruction
+- `trackOutOfBounds` - hides dropdown if popup gets out of viewport bounds
 
 ### Example of the component
 

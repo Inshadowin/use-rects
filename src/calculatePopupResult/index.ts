@@ -1,19 +1,25 @@
 import { getStrategies } from './strategies';
 import { mergeStrategiesResults } from './mergeStrategiesResults';
-import type { AlignType, CalculatePopupResult, StrategyType } from '../types';
+import type { AlignType, CalculatePopupResult } from '../types';
+import type { StrategyTypeParams, UsePopupPositionParams } from '../types';
 
 export const calculatePopupResult = (
   align: AlignType,
-  ...params: Parameters<StrategyType>
+  trackOutOfBounds: UsePopupPositionParams['trackOutOfBounds'],
+
+  params: StrategyTypeParams
 ): CalculatePopupResult => {
-  const results = getStrategies(align).map(s => s(...params));
+  const results = getStrategies(align).map(s => s(params));
   const { position, meta } = mergeStrategiesResults(results);
 
-  const [anchorPosition, popupRect] = params;
+  const { anchorPosition, popupRect } = params;
   const { isVisible, isOutOfBounds } = anchorPosition;
-  if ((!isVisible || isOutOfBounds) && !meta.pessimistic) {
+
+  const notShown = !isVisible || (trackOutOfBounds && isOutOfBounds);
+  if (notShown && !meta?.pessimistic) {
     return { style: { display: 'none', position: 'fixed' } };
   }
+
   if (popupRect.height === null || popupRect.width === null) {
     return { style: { opacity: 0, position: 'fixed' } };
   }
@@ -27,7 +33,7 @@ export const calculatePopupResult = (
 
     meta: {
       ...meta,
-      anchorWidth: anchorPosition.width,
+      anchorWidth: anchorPosition.width ?? undefined,
     },
   };
 };

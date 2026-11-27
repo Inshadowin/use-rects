@@ -4,13 +4,7 @@ import { useContainer } from './useContainer';
 import { useContainerSize } from './useContainerSize';
 import { useElementPosition } from './useElementPosition';
 import { calculatePopupResult } from './calculatePopupResult';
-import type { Params, CalculatePopupResult, AlignType } from './types';
-
-export type UsePopupPositionParams = Params & {
-  align?: AlignType;
-  flip?: boolean;
-  pessimistic?: boolean;
-};
+import type { UsePopupPositionParams, CalculatePopupResult } from './types';
 
 export const usePopupPosition = ({
   delay,
@@ -19,6 +13,7 @@ export const usePopupPosition = ({
   pessimistic = false,
   trackVisible = false,
   trackMutations = true,
+  trackOutOfBounds = true,
   align = 'bottomleft',
   ...params
 }: UsePopupPositionParams = {}) => {
@@ -42,14 +37,13 @@ export const usePopupPosition = ({
   });
 
   const popupPosition = useMemo<CalculatePopupResult>(() => {
-    return calculatePopupResult(
-      align,
+    return calculatePopupResult(align, trackOutOfBounds, {
       anchorPosition,
       popupRect,
       flip,
-      pessimistic
-    );
-  }, [align, anchorPosition, popupRect, flip, pessimistic]);
+      pessimistic,
+    });
+  }, [align, anchorPosition, popupRect, flip, pessimistic, trackOutOfBounds]);
 
   return {
     popupRef,

@@ -1,9 +1,9 @@
 import type {
   SizeType,
-  StrategyType,
   AlignStrategy,
   ResultPositionType,
   ElementPositionType,
+  StrategyTypeParams,
   StrategyResultType,
 } from '../types';
 
@@ -19,7 +19,7 @@ type ApplyStrategyType = (
 
 type ExecutorType = (
   strategy: AlignStrategy,
-  ...params: Parameters<StrategyType>
+  params: StrategyTypeParams
 ) => StrategyResultType;
 
 const pessimisticStrategy: { [x in AlignStrategy]: ResultPositionType } = {
@@ -35,37 +35,35 @@ const fallbackStrategy: { [x in AlignStrategy]: AlignStrategy } = {
   right: 'left',
 };
 const canApplyStrategy: { [x in AlignStrategy]: CanApplyStrategyType } = {
-  top: (anchor, size) => anchor.top - size.height > 0,
-  left: (anchor, size) => anchor.left + size.width < window.innerWidth,
-  right: (anchor, size) => anchor.right - size.width > 0,
-  bottom: (anchor, size) => anchor.bottom + size.height < window.innerHeight,
+  top: (anchor, size) => anchor.top - (size.height || 0) > 0,
+  left: (anchor, size) => anchor.left + (size.width || 0) < window.innerWidth,
+  right: (anchor, size) => anchor.right - (size.width || 0) > 0,
+  bottom: (anchor, size) =>
+    anchor.bottom + (size.height || 0) < window.innerHeight,
 };
 const applyStrategy: { [x in AlignStrategy]: ApplyStrategyType } = {
-  top: (anchor, size) => ({ top: anchor.top - size.height }),
+  top: (anchor, size) => ({ top: anchor.top - (size.height || 0) }),
   left: (anchor, _size) => ({ left: anchor.left }),
-  right: (anchor, size) => ({ left: anchor.right - size.width }),
+  right: (anchor, size) => ({ left: anchor.right - (size.width || 0) }),
   bottom: (anchor, _size) => ({ top: anchor.bottom }),
 };
 
 export const executeStrategy: ExecutorType = (
   strategy,
-  anchorPosition,
-  size,
-  flip,
-  pessimistic
+  { anchorPosition, popupRect, flip, pessimistic }
 ) => {
-  if (!flip || canApplyStrategy[strategy](anchorPosition, size)) {
+  if (!flip || canApplyStrategy[strategy](anchorPosition, popupRect)) {
     return {
       meta: { flip: false, strategy: strategy },
-      position: applyStrategy[strategy](anchorPosition, size),
+      position: applyStrategy[strategy](anchorPosition, popupRect),
     };
   }
 
   const fallback = fallbackStrategy[strategy];
-  if (!pessimistic || canApplyStrategy[fallback](anchorPosition, size)) {
+  if (!pessimistic || canApplyStrategy[fallback](anchorPosition, popupRect)) {
     return {
       meta: { flip: true, strategy: fallback },
-      position: applyStrategy[fallback](anchorPosition, size),
+      position: applyStrategy[fallback](anchorPosition, popupRect),
     };
   }
 
