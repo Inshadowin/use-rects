@@ -1,10 +1,18 @@
-import { getAlignFromStrategies } from './strategies';
-import type { AlignStrategy } from '../types';
+import type { AlignType, AlignStrategy } from '../types';
 import type { StrategyResultType, MergedStrategyResultType } from '../types';
 
 type MergeResultsType = (
   strategiesResults: StrategyResultType[]
 ) => MergedStrategyResultType;
+
+export const getAlignFromStrategies = (
+  strategies: Array<AlignStrategy>
+): AlignType => {
+  const vertical = strategies.includes('top') ? 'top' : 'bottom';
+  const horizontal = strategies.includes('right') ? 'right' : 'left';
+
+  return `${vertical}${horizontal}`;
+};
 
 export const mergeStrategiesResults: MergeResultsType = results => {
   const strategies = results

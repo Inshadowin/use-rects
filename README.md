@@ -1,5 +1,7 @@
 # use-rects
 
+[![CI](https://github.com/Inshadowin/use-rects/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Inshadowin/use-rects/actions/workflows/ci.yml)
+
 Package that allows to resolve DOM elements sizes and positions
 
 # Contents
