@@ -72,6 +72,11 @@ const Demo = () => {
         >
           <Dropdown trackVisible={false} />
           <Dropdown
+            style={{ position: 'absolute', left: '50%', top: 0 }}
+            align="bottomcenter"
+            trackVisible={false}
+          />
+          <Dropdown
             style={{ position: 'absolute', left: 0, top: 0 }}
             align="topleft"
             trackVisible={false}

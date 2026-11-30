@@ -6,6 +6,7 @@ const strategies: { [x in AlignStrategy]: StrategyType } = {
   left: (...params) => executeStrategy('left', ...params),
   right: (...params) => executeStrategy('right', ...params),
   bottom: (...params) => executeStrategy('bottom', ...params),
+  center: (...params) => executeStrategy('center', ...params),
 };
 
 export const getStrategies = (
@@ -16,8 +17,12 @@ export const getStrategies = (
       return [strategies.bottom, strategies.left];
     case 'bottomright':
       return [strategies.bottom, strategies.right];
+    case 'bottomcenter':
+      return [strategies.bottom, strategies.center];
     case 'topleft':
       return [strategies.top, strategies.left];
+    case 'topcenter':
+      return [strategies.top, strategies.center];
     case 'topright':
       return [strategies.top, strategies.right];
     default:

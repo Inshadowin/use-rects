@@ -27,12 +27,14 @@ const pessimisticStrategy: { [x in AlignStrategy]: ResultPositionType } = {
   right: { left: 0 },
   top: { top: 0 },
   bottom: { top: 0 },
+  center: { left: 0 },
 };
 const fallbackStrategy: { [x in AlignStrategy]: AlignStrategy } = {
   bottom: 'top',
   top: 'bottom',
   left: 'right',
   right: 'left',
+  center: 'left',
 };
 const canApplyStrategy: { [x in AlignStrategy]: CanApplyStrategyType } = {
   top: (anchor, size) => anchor.top - (size.height || 0) > 0,
@@ -40,12 +42,20 @@ const canApplyStrategy: { [x in AlignStrategy]: CanApplyStrategyType } = {
   right: (anchor, size) => anchor.right - (size.width || 0) > 0,
   bottom: (anchor, size) =>
     anchor.bottom + (size.height || 0) < window.innerHeight,
+  center: (anchor, size) => {
+    const left =
+      anchor.left + (anchor.width || 0) / 2 - (size.width || 0) / 2;
+    return left >= 0 && left + (size.width || 0) < window.innerWidth;
+  },
 };
 const applyStrategy: { [x in AlignStrategy]: ApplyStrategyType } = {
   top: (anchor, size) => ({ top: anchor.top - (size.height || 0) }),
   left: (anchor, _size) => ({ left: anchor.left }),
   right: (anchor, size) => ({ left: anchor.right - (size.width || 0) }),
   bottom: (anchor, _size) => ({ top: anchor.bottom }),
+  center: (anchor, size) => ({
+    left: anchor.left + (anchor.width || 0) / 2 - (size.width || 0) / 2,
+  }),
 };
 
 export const executeStrategy: ExecutorType = (

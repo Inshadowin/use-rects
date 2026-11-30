@@ -64,6 +64,30 @@ describe('calculatePopupResult', () => {
     });
   });
 
+  it('returns a popup centered horizontally against the anchor', () => {
+    expect(
+      calculatePopupResult(
+        'bottomcenter',
+        true,
+        createParams({ flip: false })
+      )
+    ).toEqual({
+      style: {
+        opacity: 1,
+        position: 'fixed',
+        top: 200,
+        left: 125,
+      },
+      meta: {
+        strategies: ['bottom', 'center'],
+        flip: false,
+        align: 'bottomcenter',
+        pessimistic: false,
+        anchorWidth: 80,
+      },
+    });
+  });
+
   it.each([
     ['not visible', { isVisible: false, isOutOfBounds: false }, true],
     [
@@ -135,8 +159,10 @@ describe('calculatePopupResult', () => {
 describe('getStrategies', () => {
   it.each([
     ['topleft', ['top', 'left']],
+    ['topcenter', ['top', 'center']],
     ['topright', ['top', 'right']],
     ['bottomleft', ['bottom', 'left']],
+    ['bottomcenter', ['bottom', 'center']],
     ['bottomright', ['bottom', 'right']],
     ['unknown', ['bottom', 'left']],
   ])('selects strategies for %s alignment', (align, expected) => {
@@ -156,8 +182,10 @@ describe('getStrategies', () => {
 describe('getAlignFromStrategies', () => {
   it.each([
     [['top', 'left'], 'topleft'],
+    [['top', 'center'], 'topcenter'],
     [['top', 'right'], 'topright'],
     [['bottom', 'left'], 'bottomleft'],
+    [['bottom', 'center'], 'bottomcenter'],
     [['bottom', 'right'], 'bottomright'],
   ])('converts %s strategies into an alignment', (strategies, align) => {
     expect(getAlignFromStrategies(strategies as AlignStrategy[])).toBe(align);
@@ -233,6 +261,28 @@ describe('executeStrategy', () => {
       executeStrategy(strategy as AlignStrategy, createParams({ flip: true }))
         .position
     ).toEqual(position);
+  });
+
+  it('centers the popup against the anchor', () => {
+    expect(
+      executeStrategy('center', createParams({ flip: false })).position
+    ).toEqual({ left: 125 });
+  });
+
+  it('falls back from center to left when the centered position does not fit', () => {
+    expect(
+      executeStrategy(
+        'center',
+        createParams({
+          flip: true,
+          anchorPosition: { left: 0, width: 20 },
+          popupRect: { width: 100 },
+        })
+      )
+    ).toEqual({
+      meta: { flip: true, strategy: 'left' },
+      position: { left: 0 },
+    });
   });
 
   it.each([

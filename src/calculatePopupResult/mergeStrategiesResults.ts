@@ -9,7 +9,11 @@ export const getAlignFromStrategies = (
   strategies: Array<AlignStrategy>
 ): AlignType => {
   const vertical = strategies.includes('top') ? 'top' : 'bottom';
-  const horizontal = strategies.includes('right') ? 'right' : 'left';
+  const horizontal = strategies.includes('right')
+    ? 'right'
+    : strategies.includes('center')
+      ? 'center'
+      : 'left';
 
   return `${vertical}${horizontal}`;
 };

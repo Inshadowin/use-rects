@@ -13,7 +13,8 @@ Allows you to quickly build dropdowns
 - `enable` - turns on/off calculation of postions. Turn on only, when you need it
 - `flip` - used to allow popup to change position if there is no space for original align
 - `pessimistic` allows to show popup separated from anchor egdes, cause there is no proper fit
-- `align` - `topleft` | `bottomleft` | `bottomright` | `topright`
+- `align` - `topleft` | `topcenter` | `topright` | `bottomleft` | `bottomcenter` | `bottomright`
+- `topcenter` and `bottomcenter` center the popup horizontally against the anchor; with `flip`, they fall back to `left` alignment if centered placement does not fit
 - `trackVisible` - hides dropdown if anchor is hidden/obstructed on the page. Doesn't count anything with 'absolute', 'fixed', etc. as obstruction
 - `trackOutOfBounds` - hides dropdown if popup gets out of viewport bounds
 
@@ -35,7 +36,7 @@ export const Dropdown = () => {
     delay: 15,
     flip: true,
     enable: open,
-    align: 'bottomleft',
+    align: 'bottomcenter',
   });
 
   return (
@@ -89,8 +90,14 @@ type UsePopupResult = {
     pessimistic?: boolean;
     flip?: boolean;
     anchorWidth?: number;
-    strategies?: Array<'left' | 'right' | 'top' | 'bottom'>;
-    align?: `topleft` | `bottomleft` | `bottomright` | `topright`;
+    strategies?: Array<'left' | 'right' | 'top' | 'bottom' | 'center'>;
+    align?:
+      | `topleft`
+      | `topcenter`
+      | `topright`
+      | `bottomleft`
+      | `bottomcenter`
+      | `bottomright`;
   };
 };
 

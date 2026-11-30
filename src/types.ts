@@ -27,8 +27,11 @@ export type ElementPositionType = SizeType &
   FixedPositionType &
   VisibilityType;
 
-export type AlignStrategy = 'left' | 'right' | 'top' | 'bottom';
-export type AlignType = 'topleft' | 'bottomleft' | 'bottomright' | 'topright';
+type HorizontalStrategy = 'left' | 'right' | 'center';
+type VerticalStrategy = 'top' | 'bottom';
+
+export type AlignStrategy = HorizontalStrategy | VerticalStrategy;
+export type AlignType = `${VerticalStrategy}${HorizontalStrategy}`;
 
 export type PopupStyle = ResultPositionType & {
   opacity?: 1 | 0;
