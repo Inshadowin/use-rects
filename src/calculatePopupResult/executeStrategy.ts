@@ -22,6 +22,15 @@ type ExecutorType = (
   params: StrategyTypeParams
 ) => StrategyResultType;
 
+type ExecutionResultType = {
+  result: StrategyResultType;
+  success: boolean;
+};
+type TryExecuteStrategyType = (
+  strategy: AlignStrategy,
+  params: StrategyTypeParams
+) => ExecutionResultType;
+
 const pessimisticStrategy: { [x in AlignStrategy]: ResultPositionType } = {
   left: { left: 0 },
   right: { left: 0 },
@@ -29,12 +38,14 @@ const pessimisticStrategy: { [x in AlignStrategy]: ResultPositionType } = {
   bottom: { top: 0 },
   center: { left: 0 },
 };
-const fallbackStrategy: { [x in AlignStrategy]: AlignStrategy } = {
+const fallbackStrategy: {
+  [x in AlignStrategy]: AlignStrategy | AlignStrategy[];
+} = {
   bottom: 'top',
   top: 'bottom',
   left: 'right',
   right: 'left',
-  center: 'left',
+  center: ['left', 'right'],
 };
 const canApplyStrategy: { [x in AlignStrategy]: CanApplyStrategyType } = {
   top: (anchor, size) => anchor.top - (size.height || 0) > 0,
@@ -43,8 +54,7 @@ const canApplyStrategy: { [x in AlignStrategy]: CanApplyStrategyType } = {
   bottom: (anchor, size) =>
     anchor.bottom + (size.height || 0) < window.innerHeight,
   center: (anchor, size) => {
-    const left =
-      anchor.left + (anchor.width || 0) / 2 - (size.width || 0) / 2;
+    const left = anchor.left + (anchor.width || 0) / 2 - (size.width || 0) / 2;
     return left >= 0 && left + (size.width || 0) < window.innerWidth;
   },
 };
@@ -58,24 +68,47 @@ const applyStrategy: { [x in AlignStrategy]: ApplyStrategyType } = {
   }),
 };
 
-export const executeStrategy: ExecutorType = (
+const tryExecuteStrategy: TryExecuteStrategyType = (
   strategy,
-  { anchorPosition, popupRect, flip, pessimistic }
+  { anchorPosition, popupRect, flip }
 ) => {
-  if (!flip || canApplyStrategy[strategy](anchorPosition, popupRect)) {
-    return {
-      meta: { flip: false, strategy: strategy },
+  return {
+    success: canApplyStrategy[strategy](anchorPosition, popupRect),
+    result: {
+      meta: { flip, strategy: strategy },
       position: applyStrategy[strategy](anchorPosition, popupRect),
-    };
+    },
+  };
+};
+
+const tryExecuteStrategies = (
+  strategies: AlignStrategy[],
+  params: StrategyTypeParams
+) => {
+  const results: ExecutionResultType[] = [];
+
+  for (const strategy of strategies) {
+    const execution = tryExecuteStrategy(strategy, params);
+    results.push(execution);
+
+    if (execution.success) return execution;
   }
 
+  return results[0];
+};
+
+export const executeStrategy: ExecutorType = (strategy, params) => {
+  const { flip, pessimistic } = params;
+
+  const nonFlipParams = { ...params, flip: false };
+  const strategyExecution = tryExecuteStrategy(strategy, nonFlipParams);
+  if (strategyExecution.success || !flip) return strategyExecution.result;
+
   const fallback = fallbackStrategy[strategy];
-  if (!pessimistic || canApplyStrategy[fallback](anchorPosition, popupRect)) {
-    return {
-      meta: { flip: true, strategy: fallback },
-      position: applyStrategy[fallback](anchorPosition, popupRect),
-    };
-  }
+  const fallbacks = Array.isArray(fallback) ? fallback : [fallback];
+  const fallbackParams = { ...params, flip: true };
+  const fallbackResult = tryExecuteStrategies(fallbacks, fallbackParams);
+  if (fallbackResult.success || !pessimistic) return fallbackResult.result;
 
   return {
     meta: { pessimistic: true },

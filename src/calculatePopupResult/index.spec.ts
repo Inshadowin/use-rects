@@ -269,6 +269,15 @@ describe('executeStrategy', () => {
     ).toEqual({ left: 125 });
   });
 
+  it('keeps the centered position when it fits and flipping is enabled', () => {
+    expect(
+      executeStrategy('center', createParams({ flip: true }))
+    ).toEqual({
+      meta: { flip: false, strategy: 'center' },
+      position: { left: 125 },
+    });
+  });
+
   it('falls back from center to left when the centered position does not fit', () => {
     expect(
       executeStrategy(
@@ -281,6 +290,61 @@ describe('executeStrategy', () => {
       )
     ).toEqual({
       meta: { flip: true, strategy: 'left' },
+      position: { left: 0 },
+    });
+  });
+
+  it('falls back from center to right when the left alignment does not fit', () => {
+    const left = window.innerWidth - 20;
+
+    expect(
+      executeStrategy(
+        'center',
+        createParams({
+          flip: true,
+          anchorPosition: { left, right: left + 20, width: 20 },
+          popupRect: { width: 100 },
+        })
+      )
+    ).toEqual({
+      meta: { flip: true, strategy: 'right' },
+      position: { left: window.innerWidth - 100 },
+    });
+  });
+
+  it('uses the first fallback when neither center fallback fits and pessimistic mode is off', () => {
+    const width = window.innerWidth + 100;
+
+    expect(
+      executeStrategy(
+        'center',
+        createParams({
+          flip: true,
+          anchorPosition: { left: 0, right: 20, width: 20 },
+          popupRect: { width },
+        })
+      )
+    ).toEqual({
+      meta: { flip: true, strategy: 'left' },
+      position: { left: 0 },
+    });
+  });
+
+  it('uses a pessimistic position when neither center fallback fits', () => {
+    const width = window.innerWidth + 100;
+
+    expect(
+      executeStrategy(
+        'center',
+        createParams({
+          flip: true,
+          pessimistic: true,
+          anchorPosition: { left: 0, right: 20, width: 20 },
+          popupRect: { width },
+        })
+      )
+    ).toEqual({
+      meta: { pessimistic: true },
       position: { left: 0 },
     });
   });
